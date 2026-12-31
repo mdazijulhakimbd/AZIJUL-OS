@@ -1,0 +1,1401 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life OS - Personal Tracker</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Hind Siliguri', 'system-ui', '-apple-system', 'sans-serif'],
+            bengali: ['Hind Siliguri', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter & Hind Siliguri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    /* Subtle custom scrollbars */
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.65); }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Circular SVG Progress Ring */
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+
+    /* Animated Ambient Mesh Blobs */
+    @keyframes floatBlob {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33% { transform: translate(28px, -32px) scale(1.06); }
+      66% { transform: translate(-20px, 22px) scale(0.95); }
+    }
+    .blob-1 { animation: floatBlob 14s ease-in-out infinite; }
+    .blob-2 { animation: floatBlob 18s ease-in-out infinite reverse; }
+    .blob-3 { animation: floatBlob 16s ease-in-out infinite 2s; }
+    .blob-4 { animation: floatBlob 20s ease-in-out infinite 4s; }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.74);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px -12px rgba(79, 70, 229, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    .dark .glass-card {
+      background: rgba(15, 23, 42, 0.66);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    /* Minimal Sticky Top Header */
+    .premium-header {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-bottom: 1px solid rgba(139, 92, 246, 0.18);
+    }
+    .dark .premium-header {
+      background: rgba(9, 13, 28, 0.78);
+      border-bottom: 1px solid rgba(168, 85, 247, 0.22);
+    }
+
+    /* Floating Bottom Navigation Dock */
+    .glass-dock {
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 14px 36px -10px rgba(79, 70, 229, 0.25);
+    }
+    .dark .glass-dock {
+      background: rgba(15, 23, 42, 0.84);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 16px 40px -10px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Custom Range Slider */
+    input[type="range"].glass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 7px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"].glass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--thumb-color, #10b981);
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.5);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].glass-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.16);
+    }
+
+    @keyframes viewFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-enter { animation: viewFadeIn 0.22s ease-out forwards; }
+
+    @keyframes slideUpFade {
+      0% { opacity: 0; transform: translate(-50%, 14px); }
+      100% { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim { animation: slideUpFade 0.2s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-emerald-50 dark:from-[#050814] dark:via-[#0d1026] dark:to-[#06181e] text-slate-900 dark:text-slate-100 font-sans antialiased transition-colors duration-300 selection:bg-emerald-500 selection:text-white overflow-x-hidden min-h-screen relative">
+
+  <!-- Animated Ambient Mesh Background Blobs -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="blob-1 absolute -top-24 -left-24 w-72 h-72 sm:w-[26rem] sm:h-[26rem] rounded-full bg-purple-400/25 dark:bg-purple-500/22 blur-3xl"></div>
+    <div class="blob-2 absolute top-1/4 -right-24 w-72 h-72 sm:w-[24rem] sm:h-[24rem] rounded-full bg-cyan-400/22 dark:bg-cyan-500/20 blur-3xl"></div>
+    <div class="blob-3 absolute -bottom-24 left-1/4 w-72 h-72 sm:w-[24rem] sm:h-[24rem] rounded-full bg-rose-400/20 dark:bg-rose-500/18 blur-3xl"></div>
+    <div class="blob-4 absolute bottom-1/4 right-1/4 w-64 h-64 sm:w-80 sm:h-80 rounded-full bg-amber-300/22 dark:bg-amber-500/16 blur-3xl"></div>
+  </div>
+
+  <!-- ================= MINIMAL STICKY TOP HEADER ================= -->
+  <header class="sticky top-0 z-30 premium-header">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-end gap-2">
+      <!-- Cloud Sync Status Pill -->
+      <button type="button" onclick="handleManualSync()" id="headerSyncPill" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/70 dark:bg-slate-800/80 border border-white/60 dark:border-slate-700/70 text-[11px] font-bold hover:scale-[1.03] transition" title="Cloud Sync Status">
+        <span id="headerSyncDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span id="headerSyncLabel" class="hidden sm:inline">Local</span>
+      </button>
+
+      <!-- Theme Toggle -->
+      <button type="button" onclick="toggleTheme()" class="w-9 h-9 rounded-xl glass-card hover:scale-105 flex items-center justify-center transition" title="Toggle Dark/Light Mode">
+        <i id="themeIcon" class="fa-solid fa-sun text-amber-400 text-sm"></i>
+      </button>
+
+      <!-- Profile Avatar Button ("A") -->
+      <button type="button" onclick="openAccountModal()" class="flex items-center gap-1.5 p-1 pr-2 rounded-xl glass-card hover:scale-[1.03] transition" title="Account, Download & Backup">
+        <img id="headerUserAvatar" src="https://placehold.co/64x64/10b981/ffffff?text=A" onerror="this.src='https://placehold.co/64x64/10b981/ffffff?text=A'" alt="A" class="w-7 h-7 rounded-lg object-cover border border-white/60" />
+        <i class="fa-solid fa-chevron-down text-[9px] text-slate-400"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- ================= MAIN CONTENT ================= -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-28 space-y-6">
+
+    <!-- ========== TAB 1 (FIRST & DEFAULT): TRACKER ========== -->
+    <section id="view-tracker" class="view-enter space-y-6">
+      <!-- Hero Card: Your Life at a Glance + Daily Bangla Motivation -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-indigo-700 p-5 sm:p-7 text-white shadow-2xl shadow-emerald-500/20 border border-white/20">
+        <div class="absolute -right-10 -top-10 w-52 h-52 rounded-full bg-amber-300/25 blur-3xl"></div>
+        <div class="absolute -left-10 -bottom-10 w-52 h-52 rounded-full bg-cyan-300/25 blur-3xl"></div>
+
+        <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+          <div class="space-y-3 flex-1 min-w-0">
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-md text-[11px] font-bold tracking-wide uppercase">
+              <i class="fa-solid fa-sparkles text-amber-300"></i> Daily Progress Tracker
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Your Life at a Glance</h2>
+
+            <!-- Rotating Daily Bangla Motivation (multi-line, no truncation) -->
+            <div class="flex items-start gap-2.5 max-w-md">
+              <p id="dailyMotivationText" class="text-white/95 text-xs sm:text-sm font-bengali font-medium leading-relaxed whitespace-normal break-words flex-1"></p>
+              <button type="button" onclick="rotateMotivation()" class="shrink-0 mt-0.5 w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition" title="নতুন উক্তি দেখুন">
+                <i id="motivationRefreshIcon" class="fa-solid fa-rotate text-[11px] transition-transform duration-500"></i>
+              </button>
+            </div>
+
+            <!-- Summary Pills -->
+            <div class="flex flex-wrap items-center gap-2 pt-1 text-xs font-semibold">
+              <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-xl">
+                <i class="fa-solid fa-check-double text-emerald-300"></i>
+                <span id="trackerCompletedTasks">0/0</span> Tasks
+              </span>
+              <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-xl">
+                <i class="fa-solid fa-fire text-amber-300"></i>
+                <span id="trackerActiveHabits">0</span> Habits
+              </span>
+              <span class="inline-flex items-center gap-1.5 bg-white/15 px-3 py-1.5 rounded-xl">
+                <i class="fa-solid fa-note-sticky text-cyan-200"></i>
+                <span id="trackerTotalNotes">0</span> Notes
+              </span>
+            </div>
+          </div>
+
+          <!-- Circular Overall Progress Ring -->
+          <div class="flex items-center gap-4 bg-white/15 backdrop-blur-md border border-white/25 rounded-2xl p-4 self-start sm:self-center shadow-lg">
+            <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+              <svg class="w-20 h-20 drop-shadow-[0_0_12px_rgba(110,231,183,0.65)]" viewBox="0 0 80 80">
+                <circle class="text-white/25" stroke-width="7" stroke="currentColor" fill="transparent" r="32" cx="40" cy="40" />
+                <circle id="overallProgressRing" class="progress-ring__circle text-emerald-300" stroke-width="7" stroke-linecap="round" stroke="currentColor" fill="transparent" r="32" cx="40" cy="40" stroke-dasharray="201.06" stroke-dashoffset="201.06" />
+              </svg>
+              <span id="overallProgressText" class="absolute text-lg font-extrabold">0%</span>
+            </div>
+            <div>
+              <p class="text-[11px] text-white/80 font-medium uppercase tracking-wider">Overall</p>
+              <p class="text-base font-extrabold" id="overallProgressStatus">Start Strong</p>
+              <p class="text-[11px] text-emerald-200 font-semibold mt-0.5" id="overallProgressHint">0% completed</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Categories Progress Section (NO Manage Categories button here) -->
+      <div class="space-y-1">
+        <h3 class="text-lg sm:text-xl font-extrabold tracking-tight">Categories Progress</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Tap any card to view &amp; update its tasks</p>
+      </div>
+
+      <div id="trackerCategoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Quick Previews -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-bolt text-amber-500"></i> High Priority Tasks</h4>
+            <button type="button" onclick="switchTab('task')" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">All Tasks →</button>
+          </div>
+          <div id="trackerPriorityTasks" class="space-y-2"></div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-sm flex items-center gap-2"><i class="fa-solid fa-seedling text-emerald-500"></i> Today's Habits</h4>
+            <button type="button" onclick="switchTab('habit')" class="text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline">7-Day Grid →</button>
+          </div>
+          <div id="trackerQuickHabits" class="space-y-2"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TAB 2: HABIT ========== -->
+    <section id="view-habit" class="hidden view-enter space-y-5">
+      <div>
+        <h2 class="text-2xl font-extrabold tracking-tight">7-Day Habit Tracker</h2>
+        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Build daily discipline and keep your streaks alive</p>
+      </div>
+
+      <form id="habitForm" class="glass-card rounded-2xl p-3.5 flex flex-col sm:flex-row gap-2.5">
+        <input id="habitNameInput" type="text" required placeholder="Add a daily habit (e.g. Fajr on time, Read 20 mins)..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/75 dark:bg-slate-800/85 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <select id="habitCategoryInput" class="px-3.5 py-2.5 rounded-xl bg-white/75 dark:bg-slate-800/85 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:brightness-110 text-white text-sm font-bold shadow-md shrink-0 transition">
+          <i class="fa-solid fa-plus mr-1"></i> Add Habit
+        </button>
+      </form>
+
+      <div class="glass-card rounded-3xl p-4 sm:p-6 overflow-x-auto">
+        <table class="w-full min-w-[560px] text-left border-collapse">
+          <thead>
+            <tr id="habitTableHead" class="border-b border-slate-300/60 dark:border-slate-700/70 text-[11px] uppercase text-slate-500"></tr>
+          </thead>
+          <tbody id="habitTableBody" class="divide-y divide-slate-200/60 dark:divide-slate-800/70"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ========== TAB 3: NOTE ========== -->
+    <section id="view-note" class="hidden view-enter space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Quick Notes &amp; Journal</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Capture reflections, ideas, and daily learnings</p>
+        </div>
+        <div class="relative w-full sm:w-56">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="noteSearchInput" type="text" oninput="renderNotes()" placeholder="Search notes..." class="w-full pl-8 pr-3 py-2 rounded-xl glass-card text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+      </div>
+
+      <form id="noteForm" class="glass-card rounded-3xl p-5 space-y-3">
+        <input type="hidden" id="noteEditId" />
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <input id="noteTitleInput" type="text" required placeholder="Note title..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-white/75 dark:bg-slate-800/85 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="noteCategoryInput" class="px-3.5 py-2.5 rounded-xl bg-white/75 dark:bg-slate-800/85 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500"></select>
+        </div>
+        <textarea id="noteContentInput" rows="3" required placeholder="Write your thoughts, duas, study notes..." class="w-full px-3.5 py-2.5 rounded-xl bg-white/75 dark:bg-slate-800/85 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none font-bengali"></textarea>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" id="noteCancelEditBtn" onclick="cancelNoteEdit()" class="hidden px-4 py-2 rounded-xl bg-white/60 dark:bg-slate-800 text-xs font-bold">Cancel</button>
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-fuchsia-600 hover:brightness-110 text-white text-sm font-bold shadow-md flex items-center gap-2 transition">
+            <i class="fa-solid fa-floppy-disk"></i> <span id="noteSubmitLabel">Save Note</span>
+          </button>
+        </div>
+      </form>
+
+      <div id="notesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ========== TAB 4 (LAST): TASK ========== -->
+    <section id="view-task" class="hidden view-enter space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold tracking-tight">Tasks &amp; Process</h2>
+          <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Slide 0–100% to update category progress live</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="openCategoryModal()" class="px-3.5 py-2.5 rounded-xl glass-card text-xs font-bold hover:scale-[1.02] flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-tags text-fuchsia-500"></i> + Manage Categories
+          </button>
+          <button type="button" onclick="openTaskModal()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-indigo-600 hover:brightness-110 text-white text-xs sm:text-sm font-bold shadow-lg shadow-emerald-500/25 flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus"></i> Add Task
+          </button>
+        </div>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="taskCategoryFilterPills"></div>
+
+      <!-- Search + Clear Filter -->
+      <div class="flex flex-wrap items-center gap-2 glass-card p-3 rounded-2xl">
+        <div class="relative flex-1 min-w-[160px]">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input id="taskSearchInput" type="text" oninput="renderTasks()" placeholder="Search tasks..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-white/75 dark:bg-slate-800/85 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <button type="button" id="clearCategoryFilterBtn" onclick="setTaskCategoryFilter('All')" class="hidden px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-xmark"></i> Show All
+        </button>
+      </div>
+
+      <div id="taskListContainer" class="space-y-3"></div>
+    </section>
+
+  </main>
+
+  <!-- ================= BOTTOM NAVIGATION BAR (EXACT ORDER: Tracker, Habit, Note, Task) ================= -->
+  <nav class="fixed bottom-3 inset-x-0 z-40 px-4 flex justify-center pointer-events-none">
+    <div class="pointer-events-auto glass-dock rounded-2xl p-1.5 grid grid-cols-4 gap-1 w-full max-w-md">
+      <button type="button" data-tab="tracker" onclick="switchTab('tracker')" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition">
+        <i class="fa-solid fa-chart-pie text-base"></i>
+        <span>Tracker</span>
+      </button>
+      <button type="button" data-tab="habit" onclick="switchTab('habit')" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition">
+        <i class="fa-solid fa-fire text-base"></i>
+        <span>Habit</span>
+      </button>
+      <button type="button" data-tab="note" onclick="switchTab('note')" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition">
+        <i class="fa-solid fa-note-sticky text-base"></i>
+        <span>Note</span>
+      </button>
+      <button type="button" data-tab="task" onclick="switchTab('task')" class="bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold transition">
+        <i class="fa-solid fa-list-check text-base"></i>
+        <span>Task</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ================= PROFILE, DOWNLOAD & BACKUP MODAL ================= -->
+  <div id="accountModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md">
+    <div class="w-full max-w-lg glass-card rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-emerald-500"></i> Profile &amp; Reports
+        </h3>
+        <button type="button" onclick="closeAccountModal()" class="w-8 h-8 rounded-full hover:bg-white/40 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Profile Modal Tab Switcher: Account & Backup | Reports -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-white/55 dark:bg-slate-900/70 border border-white/50 dark:border-slate-700/70">
+        <button type="button" id="profileTabAccountBtn" onclick="switchProfileModalTab('account')" class="py-2 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-500 to-indigo-600 text-white shadow transition">
+          <i class="fa-solid fa-user-shield mr-1.5"></i> Account &amp; Backup
+        </button>
+        <button type="button" id="profileTabReportsBtn" onclick="switchProfileModalTab('reports')" class="py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800 transition">
+          <i class="fa-solid fa-chart-line mr-1.5"></i> Reports (D/W/M)
+        </button>
+      </div>
+
+      <!-- SUB-VIEW 1: ACCOUNT & BACKUP -->
+      <div id="profilePanelAccount" class="space-y-4">
+        <!-- User Card -->
+        <div class="p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/65 border border-white/50 dark:border-slate-700/70 flex items-center gap-3">
+          <img id="modalUserAvatar" src="https://placehold.co/80x80/10b981/ffffff?text=A" onerror="this.src='https://placehold.co/80x80/10b981/ffffff?text=A'" alt="User" class="w-11 h-11 rounded-2xl object-cover border border-white/60 shrink-0" />
+          <div class="min-w-0 flex-1">
+            <p id="modalUserName" class="text-sm font-extrabold truncate">Guest Mode (Local)</p>
+            <p id="modalUserEmail" class="text-xs text-slate-500 dark:text-slate-400 truncate">Sign in with Google for cloud backup</p>
+          </div>
+        </div>
+
+        <!-- Google Auth Buttons -->
+        <div class="space-y-2">
+          <button type="button" id="googleSignInBtn" onclick="signInWithGoogle()" class="w-full py-2.5 px-4 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold flex items-center justify-center gap-2.5 shadow-md border border-slate-200/80 dark:border-slate-700 transition">
+            <i class="fa-brands fa-google text-rose-500 text-base"></i> Continue with Google
+          </button>
+          <button type="button" id="syncNowBtn" onclick="handleManualSync()" class="hidden w-full py-2.5 px-4 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 text-sm font-bold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-rotate"></i> Sync Now
+          </button>
+          <button type="button" id="googleSignOutBtn" onclick="signOutGoogle()" class="hidden w-full py-2.5 px-4 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-sm font-bold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+          </button>
+        </div>
+
+        <!-- Quick Manage Categories shortcut -->
+        <button type="button" onclick="closeAccountModal(); openCategoryModal();" class="w-full py-2.5 px-4 rounded-xl bg-fuchsia-500/15 hover:bg-fuchsia-500/25 text-fuchsia-600 dark:text-fuchsia-300 text-xs font-bold flex items-center justify-center gap-2 transition">
+          <i class="fa-solid fa-tags"></i> Manage Categories
+        </button>
+
+        <!-- Download App (.html) & Backup Controls -->
+        <div class="pt-3 border-t border-slate-200/70 dark:border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between text-[11px]">
+            <span class="font-bold uppercase tracking-wider text-slate-400">Download &amp; Backup</span>
+            <span id="lastBackupTime" class="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">Auto: Ready</span>
+          </div>
+
+          <button type="button" onclick="downloadAppHTML()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:brightness-110 text-white text-xs font-bold flex items-center justify-center gap-2 shadow-md transition">
+            <i class="fa-solid fa-file-code"></i> Download App (.html)
+          </button>
+
+          <button type="button" onclick="restoreLastSnapshot()" class="w-full py-2.5 px-3 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 text-xs font-bold flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-clock-rotate-left"></i> Restore Last Snapshot
+          </button>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" onclick="exportJSON()" class="py-2.5 px-3 rounded-xl bg-white/75 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+              <i class="fa-solid fa-download text-indigo-500"></i> Export JSON
+            </button>
+            <label class="py-2.5 px-3 rounded-xl bg-white/75 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition">
+              <i class="fa-solid fa-upload text-emerald-500"></i> Import JSON
+              <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW 2: DAILY / WEEKLY / MONTHLY REPORTS -->
+      <div id="profilePanelReports" class="hidden space-y-4">
+        <!-- Segmented Period Switcher -->
+        <div class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-white/55 dark:bg-slate-900/70 border border-white/50 dark:border-slate-700/70">
+          <button type="button" data-report-period="daily" onclick="setReportPeriod('daily')" class="report-period-btn py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-white shadow transition">Daily</button>
+          <button type="button" data-report-period="weekly" onclick="setReportPeriod('weekly')" class="report-period-btn py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 transition">Weekly</button>
+          <button type="button" data-report-period="monthly" onclick="setReportPeriod('monthly')" class="report-period-btn py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 transition">Monthly</button>
+        </div>
+
+        <!-- Dynamic Report Content -->
+        <div id="reportContentContainer" class="space-y-3.5"></div>
+
+        <!-- Report Actions -->
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-200/70 dark:border-slate-800">
+          <button type="button" onclick="copyCurrentReportSummary()" class="py-2.5 px-3 rounded-xl bg-white/75 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-700 text-xs font-bold flex items-center justify-center gap-1.5 transition">
+            <i class="fa-regular fa-copy text-indigo-500"></i> Copy Summary
+          </button>
+          <button type="button" onclick="exportCurrentReportTxt()" class="py-2.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow transition">
+            <i class="fa-solid fa-file-arrow-down"></i> Export Report (.txt)
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADD / EDIT TASK MODAL ================= -->
+  <div id="taskModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md">
+    <div class="w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between mb-4">
+        <h3 id="taskModalTitle" class="text-lg font-extrabold">Add New Task</h3>
+        <button type="button" onclick="closeTaskModal()" class="w-8 h-8 rounded-full hover:bg-white/40 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="taskForm" class="space-y-4">
+        <input type="hidden" id="taskEditId" />
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Task Title</label>
+          <input id="taskTitleInput" type="text" required placeholder="e.g. Recite Surah Mulk / Study Ch.3" class="w-full px-3.5 py-2.5 rounded-xl bg-white/75 dark:bg-slate-800/85 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Category</label>
+            <select id="taskCategoryInput" class="w-full px-3 py-2.5 rounded-xl bg-white/75 dark:bg-slate-800/85 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-500 mb-1">Priority</label>
+            <select id="taskPriorityInput" class="w-full px-3 py-2.5 rounded-xl bg-white/75 dark:bg-slate-800/85 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="High">High</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 mb-1">Initial Progress (<span id="modalTaskProgressVal">0</span>%)</label>
+          <input id="taskProgressInput" type="range" min="0" max="100" step="5" value="0" oninput="document.getElementById('modalTaskProgressVal').textContent=this.value" class="w-full glass-slider" />
+        </div>
+        <div class="flex gap-3 pt-2">
+          <button type="button" onclick="closeTaskModal()" class="flex-1 py-2.5 rounded-xl bg-white/60 dark:bg-slate-800 text-sm font-semibold">Cancel</button>
+          <button type="submit" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-indigo-600 hover:brightness-110 text-white text-sm font-bold shadow-md">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= MANAGE CATEGORIES MODAL ================= -->
+  <div id="categoryModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md">
+    <div class="w-full max-w-md glass-card rounded-3xl p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg font-extrabold flex items-center gap-2"><i class="fa-solid fa-layer-group text-fuchsia-500"></i> Manage Categories</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Add custom categories or safely delete old ones</p>
+        </div>
+        <button type="button" onclick="closeCategoryModal()" class="w-8 h-8 rounded-full hover:bg-white/40 dark:hover:bg-slate-800 flex items-center justify-center text-slate-500">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/60 border border-white/40 dark:border-slate-700 space-y-3">
+        <div class="flex gap-2">
+          <input id="catEmojiInput" type="text" maxlength="2" value="🎯" class="w-12 text-center px-2 py-2 rounded-xl bg-white/90 dark:bg-slate-900 text-lg focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <input id="catNameInput" type="text" placeholder="e.g. Coding, Family, Finance" class="flex-1 px-3 py-2 rounded-xl bg-white/90 dark:bg-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <input id="catColorInput" type="color" value="#8b5cf6" class="w-11 h-10 rounded-xl cursor-pointer bg-transparent border-0" />
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1" id="catEmojiChips"></div>
+          <div class="flex flex-wrap gap-1.5" id="catColorChips"></div>
+        </div>
+        <button type="button" onclick="addCategory()" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-fuchsia-600 hover:brightness-110 text-white text-sm font-bold shadow-md transition">
+          + Add Category
+        </button>
+      </div>
+
+      <div id="modalCategoryList" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ================= TOAST ================= -->
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-2xl text-white text-xs sm:text-sm font-semibold shadow-xl toast-anim"></div>
+
+  <!-- ================= MAIN VANILLA JS APP ================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'life_os_azijul_v6';
+      var SNAPSHOT_KEY = 'life_os_backup_snapshot';
+      var PRESET_COLORS = ['#10b981', '#6366f1', '#f43f5e', '#f59e0b', '#06b6d4', '#8b5cf6', '#ec4899'];
+      var PRESET_EMOJIS = ['🕌', '📚', '💪', '💻', '🧠', '🎯', '🚀', '✨', '💼', '💰'];
+
+      var BANGLA_QUOTES = [
+        'নিশ্চয়ই কষ্টের সাথেই রয়েছে স্বস্তি। প্রতিদিন ধৈর্য ধরে নিজের সেরাটা দাও। (সূরা আল-ইনশিরাহ: ৬)',
+        'প্রতিদিন একটু একটু করে এগিয়ে যাওয়াই বড় সাফল্যের মূল চাবিকাঠি। ছোট অভ্যাসেই তৈরি হয় বড় পরিবর্তন।',
+        'শিক্ষা হলো এমন এক শক্তি, যা দিয়ে তুমি নিজেকে ও তোমার ভবিষ্যৎকে সুন্দরভাবে বদলে দিতে পারো।',
+        'সুস্থ শরীর, নিয়মিত নামাজ ও শান্ত মন — একটি সফল জীবনের সবচেয়ে বড় সম্পদ।',
+        'যে ব্যক্তি আল্লাহর ওপর ভরসা করে, আল্লাহ তার জন্য যথেষ্ট হয়ে যান। (সূরা আত-তালাক: ৩)',
+        'আজকের মূল্যবান সময়টুকু কাজে লাগাও, আগামীকাল তোমাকে আন্তরিকভাবে ধন্যবাদ জানাবে।',
+        'ধৈর্য, পরিশ্রম ও নিয়মিত অনুশীলন অসম্ভবকেও একদিন সম্ভব করে তোলে।'
+      ];
+
+      var motivationIndex = new Date().getDate() % BANGLA_QUOTES.length;
+
+      function getDateKey(dateObj) {
+        var d = dateObj || new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function getLast7Days() {
+        var days = [];
+        for (var i = 6; i >= 0; i--) {
+          var d = new Date();
+          d.setDate(d.getDate() - i);
+          days.push({
+            key: getDateKey(d),
+            label: d.toLocaleDateString('en-US', { weekday: 'short' }),
+            num: d.getDate()
+          });
+        }
+        return days;
+      }
+
+      function getLastNDays(n) {
+        var days = [];
+        for (var i = n - 1; i >= 0; i--) {
+          var d = new Date();
+          d.setDate(d.getDate() - i);
+          days.push({
+            key: getDateKey(d),
+            label: d.toLocaleDateString('en-US', { weekday: 'short' }),
+            num: d.getDate()
+          });
+        }
+        return days;
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function buildSeededHistory(habits) {
+        var days30 = getLastNDays(30);
+        var todayKey = getDateKey();
+        habits.forEach(function (h, hIdx) {
+          if (!h.history) h.history = {};
+          days30.forEach(function (d, idx) {
+            if (d.key === todayKey) return;
+            if (typeof h.history[d.key] === 'boolean') return;
+            var pseudo = ((idx * 7 + hIdx * 13 + d.num) % 10);
+            h.history[d.key] = pseudo < (hIdx === 0 ? 8 : 6);
+          });
+        });
+      }
+
+      function getDefaultState() {
+        var today = getDateKey();
+        var initHist = {};
+        initHist[today] = true;
+        var def = {
+          theme: 'dark',
+          lastBackup: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+          categories: [
+            { name: 'Islamic', color: '#10b981', emoji: '🕌' },
+            { name: 'Education', color: '#6366f1', emoji: '📚' },
+            { name: 'Health', color: '#f43f5e', emoji: '💪' }
+          ],
+          tasks: [
+            { id: 't1', title: '৫ ওয়াক্ত নামাজ সময়মতো আদায়', category: 'Islamic', priority: 'High', progress: 80 },
+            { id: 't2', title: 'কুরআন তিলাওয়াত ও অর্থ পড়া (১ পৃষ্ঠা)', category: 'Islamic', priority: 'Medium', progress: 100 },
+            { id: 't3', title: 'Complete Chapter 4 Study Notes', category: 'Education', priority: 'High', progress: 60 },
+            { id: 't4', title: 'Practice Coding / Problem Solving', category: 'Education', priority: 'Medium', progress: 40 },
+            { id: 't5', title: '৩০ মিনিট হাঁটা / ব্যায়াম', category: 'Health', priority: 'High', progress: 100 },
+            { id: 't6', title: 'Drink 2.5L Pure Water', category: 'Health', priority: 'Low', progress: 50 }
+          ],
+          habits: [
+            { id: 'h1', name: 'Fajr Prayer on Time', category: 'Islamic', history: Object.assign({}, initHist) },
+            { id: 'h2', name: 'Study 2 Hours Focused', category: 'Education', history: Object.assign({}, initHist) },
+            { id: 'h3', name: '30m Exercise / Walk', category: 'Health', history: Object.assign({}, initHist) },
+            { id: 'h4', name: 'Sleep before 11:30 PM', category: 'Health', history: {} }
+          ],
+          notes: [
+            { id: 'n1', title: 'দৈনিক লক্ষ্য ও নিয়ত', category: 'Islamic', content: 'প্রতিদিন আল্লাহকে স্মরণ করে দিন শুরু করবো, পড়াশোনায় মনোযোগ দেবো এবং স্বাস্থ্যের যত্ন নেবো।', pinned: true, timestamp: new Date().toLocaleString() },
+            { id: 'n2', title: 'Study Reminder', category: 'Education', content: 'Focus on understanding core concepts before memorizing formulas.', pinned: false, timestamp: new Date().toLocaleString() }
+          ],
+          reportHistory: {}
+        };
+        buildSeededHistory(def.habits);
+        return def;
+      }
+
+      function normalizeState(parsed) {
+        var def = getDefaultState();
+        var habits = Array.isArray(parsed.habits) ? parsed.habits : def.habits;
+        buildSeededHistory(habits);
+        return {
+          theme: parsed.theme === 'light' ? 'light' : 'dark',
+          lastBackup: parsed.lastBackup || def.lastBackup,
+          categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : def.categories,
+          tasks: Array.isArray(parsed.tasks) ? parsed.tasks : def.tasks,
+          habits: habits,
+          notes: Array.isArray(parsed.notes) ? parsed.notes : def.notes,
+          reportHistory: parsed.reportHistory && typeof parsed.reportHistory === 'object' ? parsed.reportHistory : {}
+        };
+      }
+
+      function loadState() {
+        try {
+          var raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(SNAPSHOT_KEY);
+          if (!raw) return getDefaultState();
+          return normalizeState(JSON.parse(raw));
+        } catch (e) {
+          return getDefaultState();
+        }
+      }
+
+      var state = loadState();
+      var selectedTaskCategory = 'All';
+      var currentReportPeriod = 'daily';
+      var syncTimeout = null;
+
+      function recordTodayReportSnapshot() {
+        var today = getDateKey();
+        var totalTasks = state.tasks.length;
+        var doneTasks = state.tasks.filter(function (t) { return Number(t.progress) >= 100; }).length;
+        var avgProgress = totalTasks > 0
+          ? Math.round(state.tasks.reduce(function (s, t) { return s + Number(t.progress || 0); }, 0) / totalTasks)
+          : 0;
+        var habitsDone = state.habits.filter(function (h) { return Boolean(h.history && h.history[today]); }).length;
+        var habitRatio = state.habits.length > 0 ? Math.round((habitsDone / state.habits.length) * 100) : 0;
+        var score = Math.round(avgProgress * 0.6 + habitRatio * 0.4);
+        if (!state.reportHistory) state.reportHistory = {};
+        state.reportHistory[today] = {
+          score: score,
+          avgProgress: avgProgress,
+          doneTasks: doneTasks,
+          totalTasks: totalTasks,
+          habitsDone: habitsDone,
+          totalHabits: state.habits.length,
+          notesCount: state.notes.length
+        };
+      }
+
+      function persistLocalDual() {
+        try {
+          recordTodayReportSnapshot();
+          state.lastBackup = new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          var serialized = JSON.stringify(state);
+          localStorage.setItem(STORAGE_KEY, serialized);
+          localStorage.setItem(SNAPSHOT_KEY, serialized);
+          var lbl = document.getElementById('lastBackupTime');
+          if (lbl) lbl.textContent = 'Auto: ' + state.lastBackup;
+        } catch (e) {
+          console.warn('localStorage unavailable', e);
+        }
+      }
+
+      function saveState() {
+        persistLocalDual();
+        renderAll();
+        clearTimeout(syncTimeout);
+        syncTimeout = setTimeout(function () {
+          if (typeof window.cloudSaveState === 'function') {
+            window.cloudSaveState(state);
+          }
+        }, 380);
+      }
+
+      window.addEventListener('beforeunload', persistLocalDual);
+
+      window.applyExternalState = function (data) {
+        if (!data || typeof data !== 'object') return;
+        state = normalizeState(data);
+        persistLocalDual();
+        applyTheme(state.theme);
+        renderAll();
+      };
+
+      window.forcePushCloud = function () {
+        if (typeof window.cloudSaveState === 'function') {
+          return window.cloudSaveState(state);
+        }
+      };
+
+      window.restoreLastSnapshot = function () {
+        try {
+          var raw = localStorage.getItem(SNAPSHOT_KEY);
+          if (!raw) {
+            window.showToast('No snapshot found yet.', true);
+            return;
+          }
+          state = normalizeState(JSON.parse(raw));
+          persistLocalDual();
+          applyTheme(state.theme);
+          renderAll();
+          window.showToast('Restored from last auto-backup snapshot! ✅');
+        } catch (e) {
+          window.showToast('Failed to restore snapshot.', true);
+        }
+      };
+
+      // Toast
+      var toastTimer = null;
+      window.showToast = function (msg, isError) {
+        var el = document.getElementById('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] px-5 py-2.5 rounded-2xl text-white text-xs sm:text-sm font-semibold shadow-xl toast-anim ' + (isError ? 'bg-rose-500' : 'bg-gradient-to-r from-emerald-600 to-indigo-600');
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2600);
+      };
+
+      // Theme
+      function applyTheme(theme) {
+        var isDark = theme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        var icon = document.getElementById('themeIcon');
+        if (icon) icon.className = isDark ? 'fa-solid fa-sun text-amber-400 text-sm' : 'fa-solid fa-moon text-indigo-600 text-sm';
+      }
+
+      window.toggleTheme = function () {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark';
+        applyTheme(state.theme);
+        saveState();
+      };
+
+      // Motivation
+      function renderMotivation() {
+        var el = document.getElementById('dailyMotivationText');
+        if (el) el.textContent = BANGLA_QUOTES[motivationIndex];
+      }
+
+      window.rotateMotivation = function () {
+        motivationIndex = (motivationIndex + 1) % BANGLA_QUOTES.length;
+        renderMotivation();
+        var icon = document.getElementById('motivationRefreshIcon');
+        if (icon) {
+          icon.style.transform = 'rotate(360deg)';
+          setTimeout(function () { icon.style.transform = 'rotate(0deg)'; }, 500);
+        }
+      };
+
+      // Navigation (Tracker, Habit, Note, Task)
+      window.switchTab = function (tab) {
+        ['tracker', 'habit', 'note', 'task'].forEach(function (t) {
+          var sec = document.getElementById('view-' + t);
+          if (sec) sec.classList.toggle('hidden', t !== tab);
+        });
+        document.querySelectorAll('.bottom-nav-btn').forEach(function (btn) {
+          var isActive = btn.getAttribute('data-tab') === tab;
+          btn.className = isActive
+            ? 'bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-bold bg-gradient-to-r from-emerald-500 to-indigo-600 text-white shadow-lg shadow-emerald-500/25 transition'
+            : 'bottom-nav-btn flex flex-col items-center justify-center gap-1 py-2 rounded-xl text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-slate-800/50 transition';
+        });
+      };
+
+      window.openCategoryTasks = function (catName) {
+        selectedTaskCategory = catName;
+        window.switchTab('task');
+        renderTaskFilterPills();
+        window.renderTasks();
+      };
+
+      window.setTaskCategoryFilter = function (catName) {
+        selectedTaskCategory = catName;
+        renderTaskFilterPills();
+        window.renderTasks();
+      };
+
+      function getCategoryObj(name) {
+        return state.categories.find(function (c) { return c.name === name; }) || { name: name || 'General', color: '#64748b', emoji: '📌' };
+      }
+
+      // Tracker View
+      function renderTracker() {
+        var totalTasks = state.tasks.length;
+        var doneTasks = state.tasks.filter(function (t) { return Number(t.progress) >= 100; }).length;
+        var avgProgress = totalTasks > 0
+          ? Math.round(state.tasks.reduce(function (sum, t) { return sum + Number(t.progress || 0); }, 0) / totalTasks)
+          : 0;
+
+        var ring = document.getElementById('overallProgressRing');
+        if (ring) ring.style.strokeDashoffset = 201.06 * (1 - avgProgress / 100);
+        document.getElementById('overallProgressText').textContent = avgProgress + '%';
+        document.getElementById('overallProgressStatus').textContent = avgProgress >= 100 ? 'Alhamdulillah!' : avgProgress >= 60 ? 'Great Momentum' : 'Keep Going!';
+        document.getElementById('overallProgressHint').textContent = avgProgress + '% overall progress';
+        document.getElementById('trackerCompletedTasks').textContent = doneTasks + '/' + totalTasks;
+        document.getElementById('trackerActiveHabits').textContent = state.habits.length;
+        document.getElementById('trackerTotalNotes').textContent = state.notes.length;
+
+        var grid = document.getElementById('trackerCategoryGrid');
+        if (grid) {
+          grid.innerHTML = state.categories.map(function (c) {
+            var catTasks = state.tasks.filter(function (t) { return t.category === c.name; });
+            var catDone = catTasks.filter(function (t) { return Number(t.progress) >= 100; }).length;
+            var catPct = catTasks.length > 0
+              ? Math.round(catTasks.reduce(function (s, t) { return s + Number(t.progress || 0); }, 0) / catTasks.length)
+              : 0;
+            return '<button type="button" data-cat="' + escapeHtml(c.name) + '" onclick="openCategoryTasks(this.getAttribute(\'data-cat\'))" class="group text-left glass-card rounded-3xl p-5 hover:scale-[1.02] active:scale-[0.98] transition space-y-4 border-t-4" style="border-top-color:' + c.color + '">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div class="flex items-center gap-3 min-w-0">' +
+                  '<span class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl shadow-sm shrink-0" style="background:' + c.color + '22; border:1px solid ' + c.color + '44">' + c.emoji + '</span>' +
+                  '<div class="min-w-0">' +
+                    '<h4 class="font-extrabold text-base truncate" style="color:' + c.color + '">' + escapeHtml(c.name) + '</h4>' +
+                    '<p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">' + catDone + '/' + catTasks.length + ' tasks done</p>' +
+                  '</div>' +
+                '</div>' +
+                '<span class="text-xl font-extrabold font-mono shrink-0" style="color:' + c.color + '">' + catPct + '%</span>' +
+              '</div>' +
+              '<div class="space-y-1.5">' +
+                '<div class="w-full h-2.5 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">' +
+                  '<div class="h-full rounded-full transition-all duration-500" style="width:' + catPct + '%; background:' + c.color + '"></div>' +
+                '</div>' +
+                '<div class="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">' +
+                  '<span>Tap to view tasks</span>' +
+                  '<span class="group-hover:translate-x-1 transition-transform" style="color:' + c.color + '"><i class="fa-solid fa-arrow-right"></i></span>' +
+                '</div>' +
+              '</div>' +
+            '</button>';
+          }).join('');
+        }
+
+        var pWrap = document.getElementById('trackerPriorityTasks');
+        if (pWrap) {
+          var topTasks = state.tasks.filter(function (t) { return t.priority === 'High' && Number(t.progress) < 100; }).slice(0, 3);
+          var list = topTasks.length ? topTasks : state.tasks.slice(0, 3);
+          pWrap.innerHTML = list.length ? list.map(function (t) {
+            var cat = getCategoryObj(t.category);
+            var done = Number(t.progress) >= 100;
+            return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/55 dark:bg-slate-800/55 border border-white/40 dark:border-slate-700/60">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<button type="button" onclick="toggleTaskDone(\'' + t.id + '\')" class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ' + (done ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600') + '">' + (done ? '<i class="fa-solid fa-check text-[10px]"></i>' : '') + '</button>' +
+                '<span class="text-xs font-semibold truncate font-bengali ' + (done ? 'line-through text-slate-400' : '') + '">' + escapeHtml(t.title) + '</span>' +
+              '</div>' +
+              '<span class="text-[10px] font-bold shrink-0" style="color:' + cat.color + '">' + t.progress + '%</span>' +
+            '</div>';
+          }).join('') : '<p class="text-xs text-slate-400 text-center py-4">No tasks yet.</p>';
+        }
+
+        var hWrap = document.getElementById('trackerQuickHabits');
+        var today = getDateKey();
+        if (hWrap) {
+          hWrap.innerHTML = state.habits.length ? state.habits.slice(0, 3).map(function (h) {
+            var done = Boolean(h.history && h.history[today]);
+            return '<div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white/55 dark:bg-slate-800/55 border border-white/40 dark:border-slate-700/60">' +
+              '<div class="flex items-center gap-2.5 min-w-0">' +
+                '<button type="button" onclick="toggleHabitDay(\'' + h.id + '\', \'' + today + '\')" class="w-5 h-5 rounded-md flex items-center justify-center shrink-0 ' + (done ? 'bg-emerald-500 text-white' : 'border-2 border-slate-300 dark:border-slate-600') + '">' + (done ? '<i class="fa-solid fa-check text-[10px]"></i>' : '') + '</button>' +
+                '<span class="text-xs font-semibold truncate">' + escapeHtml(h.name) + '</span>' +
+              '</div>' +
+              '<span class="text-[10px] font-bold text-amber-500 shrink-0"><i class="fa-solid fa-fire mr-0.5"></i>' + calcStreak(h.history) + 'd</span>' +
+            '</div>';
+          }).join('') : '<p class="text-xs text-slate-400 text-center py-4">No habits yet.</p>';
+        }
+      }
+
+      // Tasks View
+      function renderTaskFilterPills() {
+        var wrap = document.getElementById('taskCategoryFilterPills');
+        if (!wrap) return;
+        var clearBtn = document.getElementById('clearCategoryFilterBtn');
+        if (clearBtn) clearBtn.classList.toggle('hidden', selectedTaskCategory === 'All');
+
+        wrap.innerHTML = '<button type="button" onclick="setTaskCategoryFilter(\'All\')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition ' + (selectedTaskCategory === 'All' ? 'bg-gradient-to-r from-emerald-500 to-indigo-600 text-white shadow-md' : 'glass-card text-slate-600 dark:text-slate-300') + '">All (' + state.tasks.length + ')</button>' +
+          state.categories.map(function (c) {
+            var count = state.tasks.filter(function (t) { return t.category === c.name; }).length;
+            var active = selectedTaskCategory === c.name;
+            return '<button type="button" data-cat="' + escapeHtml(c.name) + '" onclick="setTaskCategoryFilter(this.getAttribute(\'data-cat\'))" class="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border transition" style="background:' + (active ? c.color : c.color + '1c') + '; border-color:' + c.color + '66; color:' + (active ? '#fff' : c.color) + '"><span>' + c.emoji + '</span><span>' + escapeHtml(c.name) + '</span><span class="opacity-80">(' + count + ')</span></button>';
+          }).join('');
+      }
+
+      window.renderTasks = function () {
+        var q = (document.getElementById('taskSearchInput').value || '').trim().toLowerCase();
+        var filtered = state.tasks.filter(function (t) {
+          return (selectedTaskCategory === 'All' || t.category === selectedTaskCategory) && (!q || t.title.toLowerCase().indexOf(q) > -1);
+        });
+        var container = document.getElementById('taskListContainer');
+        if (!container) return;
+        if (!filtered.length) {
+          container.innerHTML = '<div class="glass-card rounded-3xl p-10 text-center text-sm text-slate-500">No tasks found here. Click <b>+ Add Task</b> to create one!</div>';
+          return;
+        }
+        container.innerHTML = filtered.map(function (t) {
+          var cat = getCategoryObj(t.category);
+          var p = Number(t.progress || 0);
+          var done = p >= 100;
+          var pBadge = t.priority === 'High'
+            ? 'bg-rose-500/15 text-rose-500 border-rose-500/30'
+            : t.priority === 'Medium'
+              ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+              : 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30';
+          return '<div class="glass-card rounded-2xl p-4 space-y-3">' +
+            '<div class="flex items-start justify-between gap-3">' +
+              '<div class="flex items-start gap-3 min-w-0">' +
+                '<button type="button" onclick="toggleTaskDone(\'' + t.id + '\')" class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ' + (done ? 'text-white border-transparent shadow-sm' : 'border-slate-300 dark:border-slate-600') + '" style="' + (done ? 'background:' + cat.color : '') + '">' + (done ? '<i class="fa-solid fa-check text-xs"></i>' : '') + '</button>' +
+                '<div class="min-w-0">' +
+                  '<p class="text-sm font-bold font-bengali ' + (done ? 'line-through text-slate-400' : '') + '">' + escapeHtml(t.title) + '</p>' +
+                  '<div class="flex flex-wrap items-center gap-1.5 mt-1.5">' +
+                    '<span class="px-2 py-0.5 rounded-lg text-[10px] font-bold border" style="background:' + cat.color + '1e; border-color:' + cat.color + '55; color:' + cat.color + '">' + cat.emoji + ' ' + escapeHtml(cat.name) + '</span>' +
+                    '<span class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border ' + pBadge + '">' + t.priority + '</span>' +
+                  '</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="flex items-center gap-1 shrink-0">' +
+                '<button type="button" onclick="openTaskModal(\'' + t.id + '\')" class="p-2 rounded-lg text-slate-400 hover:text-indigo-500 transition"><i class="fa-regular fa-pen-to-square text-sm"></i></button>' +
+                '<button type="button" onclick="deleteTask(\'' + t.id + '\')" class="p-2 rounded-lg text-slate-400 hover:text-rose-500 transition"><i class="fa-regular fa-trash-can text-sm"></i></button>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-3 pl-9">' +
+              '<input type="range" min="0" max="100" step="5" value="' + p + '" oninput="this.nextElementSibling.textContent=this.value+\'%\'; this.style.background=\'linear-gradient(to right, ' + cat.color + ' \'+this.value+\'%, rgba(148,163,184,0.28) \'+this.value+\'%)\';" onchange="updateTaskProgress(\'' + t.id + '\', this.value)" class="flex-1 glass-slider" style="--thumb-color:' + cat.color + '; background:linear-gradient(to right, ' + cat.color + ' ' + p + '%, rgba(148,163,184,0.28) ' + p + '%)" />' +
+              '<span class="text-xs font-mono font-bold w-10 text-right" style="color:' + cat.color + '">' + p + '%</span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      };
+
+      window.openTaskModal = function (editId) {
+        populateCategorySelects();
+        document.getElementById('taskForm').reset();
+        var titleEl = document.getElementById('taskModalTitle');
+        if (editId) {
+          var t = state.tasks.find(function (x) { return x.id === editId; });
+          if (!t) return;
+          titleEl.textContent = 'Edit Task';
+          document.getElementById('taskEditId').value = t.id;
+          document.getElementById('taskTitleInput').value = t.title;
+          document.getElementById('taskCategoryInput').value = t.category;
+          document.getElementById('taskPriorityInput').value = t.priority;
+          document.getElementById('taskProgressInput').value = t.progress;
+          document.getElementById('modalTaskProgressVal').textContent = t.progress;
+        } else {
+          titleEl.textContent = 'Add New Task';
+          document.getElementById('taskEditId').value = '';
+          if (selectedTaskCategory !== 'All') {
+            document.getElementById('taskCategoryInput').value = selectedTaskCategory;
+          }
+          document.getElementById('taskProgressInput').value = 0;
+          document.getElementById('modalTaskProgressVal').textContent = 0;
+        }
+        document.getElementById('taskModal').classList.remove('hidden');
+      };
+
+      window.closeTaskModal = function () {
+        document.getElementById('taskModal').classList.add('hidden');
+      };
+
+      document.getElementById('taskForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var id = document.getElementById('taskEditId').value;
+        var data = {
+          id: id || 't_' + Date.now(),
+          title: document.getElementById('taskTitleInput').value.trim(),
+          category: document.getElementById('taskCategoryInput').value,
+          priority: document.getElementById('taskPriorityInput').value,
+          progress: Number(document.getElementById('taskProgressInput').value || 0)
+        };
+        if (!data.title) return;
+        if (id) {
+          var idx = state.tasks.findIndex(function (t) { return t.id === id; });
+          if (idx > -1) state.tasks[idx] = data;
+          window.showToast('Task updated!');
+        } else {
+          state.tasks.unshift(data);
+          window.showToast('Task added!');
+        }
+        window.closeTaskModal();
+        saveState();
+      });
+
+      window.toggleTaskDone = function (id) {
+        var t = state.tasks.find(function (x) { return x.id === id; });
+        if (!t) return;
+        t.progress = Number(t.progress) >= 100 ? 0 : 100;
+        if (t.progress === 100) window.showToast('Task completed! আলহামদুলিল্লাহ 🎉');
+        saveState();
+      };
+
+      window.updateTaskProgress = function (id, val) {
+        var t = state.tasks.find(function (x) { return x.id === id; });
+        if (!t) return;
+        t.progress = Number(val);
+        saveState();
+      };
+
+      window.deleteTask = function (id) {
+        state.tasks = state.tasks.filter(function (t) { return t.id !== id; });
+        saveState();
+        window.showToast('Task deleted.');
+      };
+
+      // Categories Management
+      function populateCategorySelects() {
+        var opts = state.categories.map(function (c) {
+          return '<option value="' + escapeHtml(c.name) + '">' + c.emoji + ' ' + escapeHtml(c.name) + '</option>';
+        }).join('');
+        ['taskCategoryInput', 'habitCategoryInput', 'noteCategoryInput'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) {
+            var prev = el.value;
+            el.innerHTML = opts;
+            if (state.categories.some(function (c) { return c.name === prev; })) el.value = prev;
+          }
+        });
+      }
+      // Account Modal + Reports + Download App (.html) + JSON Backup
+      window.openAccountModal = function () {
+        var lbl = document.getElementById('lastBackupTime');
+        if (lbl) lbl.textContent = 'Auto: ' + (state.lastBackup || 'Ready');
+        window.switchProfileModalTab('account');
+        document.getElementById('accountModal').classList.remove('hidden');
+      };
+
+      window.closeAccountModal = function () {
+        document.getElementById('accountModal').classList.add('hidden');
+      };
+
+      window.switchProfileModalTab = function (tab) {
+        var isReports = tab === 'reports';
+        document.getElementById('profilePanelAccount').classList.toggle('hidden', isReports);
+        document.getElementById('profilePanelReports').classList.toggle('hidden', !isReports);
+
+        var accBtn = document.getElementById('profileTabAccountBtn');
+        var repBtn = document.getElementById('profileTabReportsBtn');
+        accBtn.className = !isReports
+          ? 'py-2 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-500 to-indigo-600 text-white shadow transition'
+          : 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800 transition';
+        repBtn.className = isReports
+          ? 'py-2 px-3 rounded-xl text-xs font-extrabold bg-gradient-to-r from-emerald-500 to-indigo-600 text-white shadow transition'
+          : 'py-2 px-3 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-slate-800 transition';
+
+        if (isReports) renderReportView();
+      };
+
+      window.setReportPeriod = function (period) {
+        currentReportPeriod = period;
+        document.querySelectorAll('.report-period-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-report-period') === period;
+          btn.className = active
+            ? 'report-period-btn py-2 rounded-xl text-xs font-extrabold bg-emerald-500 text-white shadow transition'
+            : 'report-period-btn py-2 rounded-xl text-xs font-extrabold text-slate-600 dark:text-slate-300 transition';
+        });
+        renderReportView();
+      };
+
+      function getDayScore(dateKey) {
+        var today = getDateKey();
+        if (dateKey === today) {
+          recordTodayReportSnapshot();
+          return state.reportHistory[today].score;
+        }
+        if (state.reportHistory && state.reportHistory[dateKey]) {
+          return Number(state.reportHistory[dateKey].score || 0);
+        }
+        var totalH = state.habits.length || 1;
+        var doneH = state.habits.filter(function (h) { return Boolean(h.history && h.history[dateKey]); }).length;
+        return Math.round((doneH / totalH) * 100);
+      }
+
+      function buildReportTextSummary() {
+        var today = getDateKey();
+        var totalTasks = state.tasks.length;
+        var doneTasks = state.tasks.filter(function (t) { return Number(t.progress) >= 100; }).length;
+        var avgProgress = totalTasks > 0
+          ? Math.round(state.tasks.reduce(function (s, t) { return s + Number(t.progress || 0); }, 0) / totalTasks)
+          : 0;
+        var habitsDone = state.habits.filter(function (h) { return Boolean(h.history && h.history[today]); }).length;
+
+        var days7 = getLast7Days();
+        var weekAvg = Math.round(days7.reduce(function (s, d) { return s + getDayScore(d.key); }, 0) / days7.length);
+
+        var days30 = getLastNDays(30);
+        var monthAvg = Math.round(days30.reduce(function (s, d) { return s + getDayScore(d.key); }, 0) / days30.length);
+
+        var lines = [
+          'Life OS - ' + currentReportPeriod.toUpperCase() + ' REPORT (' + today + ')',
+          '----------------------------------------',
+          'Tasks Completed: ' + doneTasks + '/' + totalTasks + ' (Avg Progress: ' + avgProgress + '%)',
+          'Habits Done Today: ' + habitsDone + '/' + state.habits.length,
+          'Notes Written: ' + state.notes.length,
+          '7-Day Weekly Avg Score: ' + weekAvg + '%',
+          '30-Day Monthly Avg Score: ' + monthAvg + '%',
+          '',
+          'Category Breakdown:'
+        ];
+        state.categories.forEach(function (c) {
+          var catTasks = state.tasks.filter(function (t) { return t.category === c.name; });
+          var pct = catTasks.length
+            ? Math.round(catTasks.reduce(function (s, t) { return s + Number(t.progress || 0); }, 0) / catTasks.length)
+            : 0;
+          lines.push(' - ' + c.emoji + ' ' + c.name + ': ' + pct + '% (' + catTasks.length + ' tasks)');
+        });
+        return lines.join('\n');
+      }
+
+      function renderReportView() {
+        var container = document.getElementById('reportContentContainer');
+        if (!container) return;
+        recordTodayReportSnapshot();
+
+        var today = getDateKey();
+        var totalTasks = state.tasks.length;
+        var doneTasks = state.tasks.filter(function (t) { return Number(t.progress) >= 100; }).length;
+        var avgProgress = totalTasks > 0
+          ? Math.round(state.tasks.reduce(function (s, t) { return s + Number(t.progress || 0); }, 0) / totalTasks)
+          : 0;
+        var habitsDone = state.habits.filter(function (h) { return Boolean(h.history && h.history[today]); }).length;
+
+        var catBarsHtml = state.categories.map(function (c) {
+          var catTasks = state.tasks.filter(function (t) { return t.category === c.name; });
+          var pct = catTasks.length
+            ? Math.round(catTasks.reduce(function (s, t) { return s + Number(t.progress || 0); }, 0) / catTasks.length)
+            : 0;
+          return '<div class="space-y-1">' +
+            '<div class="flex items-center justify-between text-xs font-bold">' +
+              '<span>' + c.emoji + ' ' + escapeHtml(c.name) + '</span>' +
+              '<span style="color:' + c.color + '">' + pct + '%</span>' +
+            '</div>' +
+            '<div class="w-full h-2 rounded-full bg-slate-200/80 dark:bg-slate-800 overflow-hidden">' +
+              '<div class="h-full rounded-full" style="width:' + pct + '%; background:' + c.color + '"></div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        if (currentReportPeriod === 'daily') {
+          container.innerHTML =
+            '<div class="grid grid-cols-2 gap-2.5">' +
+              '<div class="p-3 rounded-2xl bg-white/60 dark:bg-slate-800/65 border border-white/50 dark:border-slate-700/70">' +
+                '<p class="text-[10px] uppercase font-bold text-slate-400">Tasks Done</p>' +
+                '<p class="text-xl font-extrabold text-emerald-500">' + doneTasks + '/' + totalTasks + '</p>' +
+                '<p class="text-[11px] text-slate-500">Avg ' + avgProgress + '%</p>' +
+              '</div>' +
+              '<div class="p-3 rounded-2xl bg-white/60 dark:bg-slate-800/65 border border-white/50 dark:border-slate-700/70">' +
+                '<p class="text-[10px] uppercase font-bold text-slate-400">Habits Today</p>' +
+                '<p class="text-xl font-extrabold text-amber-500">' + habitsDone + '/' + state.habits.length + '</p>' +
+                '<p class="text-[11px] text-slate-500">' + state.notes.length + ' notes saved</p>' +
+              '</div>' +
+            '</div>' +
+            '<div class="p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/65 border border-white/50 dark:border-slate-700/70 space-y-2.5">' +
+              '<p class="text-xs font-extrabold">Category Breakdown</p>' +
+              catBarsHtml +
+            '</div>';
+          return;
+        }
+
+        if (currentReportPeriod === 'weekly') {
+          var days7 = getLast7Days();
+          var bestDay = days7[0];
+          var sum7 = 0;
+          var barsHtml = days7.map(function (d) {
+            var score = getDayScore(d.key);
+            sum7 += score;
+            if (score >= getDayScore(bestDay.key)) bestDay = d;
+            return '<div class="flex flex-col items-center gap-1 flex-1">' +
+              '<span class="text-[10px] font-mono font-bold text-slate-500">' + score + '%</span>' +
+              '<div class="w-full h-24 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 flex items-end overflow-hidden p-0.5">' +
+                '<div class="w-full rounded-lg bg-gradient-to-t from-emerald-500 to-indigo-500 transition-all duration-500" style="height:' + Math.max(8, score) + '%"></div>' +
+              '</div>' +
+              '<span class="text-[10px] font-bold">' + d.label + '</span>' +
+            '</div>';
+          }).join('');
+          var avg7 = Math.round(sum7 / days7.length);
+
+          container.innerHTML =
+            '<div class="flex items-center justify-between p-3 rounded-2xl bg-white/60 dark:bg-slate-800/65 border border-white/50 dark:border-slate-700/70">' +
+              '<div><p class="text-[10px] uppercase font-bold text-slate-400">7-Day Average</p><p class="text-xl font-extrabold text-indigo-500">' + avg7 + '%</p></div>' +
+              '<div class="text-right"><p class="text-[10px] uppercase font-bold text-slate-400">Best Day</p><p class="text-sm font-extrabold text-emerald-500">' + bestDay.label + ' (' + getDayScore(bestDay.key) + '%)</p></div>' +
+            '</div>' +
+            '<div class="p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/65 border border-white/50 dark:border-slate-700/70">' +
+              '<div class="flex items-end gap-1.5">' + barsHtml + '</div>' +
+            '</div>' +
+            '<div class="p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/65 border border-white/50 dark:border-slate-700/70 space-y-2">' +
+              '<p class="text-xs font-extrabold">Category Comparison</p>' +
+              catBarsHtml +
+            '</div>';
+          return;
+        }
+
+        // Monthly (30-day heatmap)
+        var days30 = getLastNDays(30);
+        var activeDays = 0;
+        var sum30 = 0;
+        var cellsHtml = days30.map(function (d) {
+          var score = getDayScore(d.key);
+          sum30 += score;
+          if (score >= 50) activeDays++;
+          var bg = score >= 80 ? 'bg-emerald-500 text-white'
+            : score >= 55 ? 'bg-emerald-400/65 text-slate-950 dark:text-white'
+            : score >= 30 ? 'bg-amber-400/60 text-slate-950 dark:text-white'
+            : 'bg-slate-200/80 dark:bg-slate-800 text-slate-500';
+          return '<div class="aspect-square rounded-lg flex items-center justify-center text-[10px] font-bold ' + bg + '" title="' + d.key + ': ' + score + '%">' + d.num + '</div>';
+        }).join('');
+        var avg30 = Math.round(sum30 / days30.length);
+
+        container.innerHTML =
+          '<div class="grid grid-cols-2 gap-2.5">' +
+            '<div class="p-3 rounded-2xl bg-white/60 dark:bg-slate-800/65 border border-white/50 dark:border-slate-700/70">' +
+              '<p class="text-[10px] uppercase font-bold text-slate-400">30-Day Avg</p>' +
+              '<p class="text-xl font-extrabold text-emerald-500">' + avg30 + '%</p>' +
+            '</div>' +
+            '<div class="p-3 rounded-2xl bg-white/60 dark:bg-slate-800/65 border border-white/50 dark:border-slate-700/70">' +
+              '<p class="text-[10px] uppercase font-bold text-slate-400">Active Days</p>' +
+              '<p class="text-xl font-extrabold text-indigo-500">' + activeDays + '/30</p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="p-3.5 rounded-2xl bg-white/60 dark:bg-slate-800/65 border border-white/50 dark:border-slate-700/70 space-y-2">' +
+            '<p class="text-xs font-extrabold">30-Day Consistency Heatmap</p>' +
+            '<div class="grid grid-cols-7 gap-1.5">' + cellsHtml + '</div>' +
+          '</div>';
+      }
+
+      window.copyCurrentReportSummary = function () {
+        var text = buildReportTextSummary();
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          ta.remove();
+          window.showToast('Report summary copied! 📋');
+        } catch (e) {
+          window.showToast('Could not copy report.', true);
+        }
+      };
+
+      window.exportCurrentReportTxt = function () {
+        var text = buildReportTextSummary();
+        var blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'life-os-' + currentReportPeriod + '-report-' + getDateKey() + '.txt';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        window.showToast('Exported ' + currentReportPeriod + ' report (.txt)! 📥');
+      };
+
+      window.downloadAppHTML = function () {
+        try {
+          var htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+          var blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'life-os-tracker.html';
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          window.showToast('Downloaded life-os-tracker.html! 📥');
+        } catch (e) {
+          window.showToast('Download failed on this browser.', true);
+        }
+      };
+
+      window.exportJSON = function () {
+        var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'life-os-backup-' + getDateKey() + '.json';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        window.showToast('Backup exported as JSON!');
+      };
+
+      window.importJSON = function (event) {
+        var file = event.target.files && event.target.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          try {
+            var parsed = JSON.parse(e.target.result);
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+            state = normalizeState(parsed);
+            persistLocalDual();
+            applyTheme(state.theme);
+            renderAll();
+            window.showToast('Backup restored successfully!');
+            window.closeAccountModal();
+          } catch (err) {
+            window.showToast('Invalid JSON backup file.', true);
+          }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+      };
+
+      // Graceful offline stubs for Google Auth / Cloud Sync
+      window.signInWithGoogle = window.signInWithGoogle || function () {
+        window.showToast('Offline mode active. Dual local backup & JSON export ready!');
+      };
+      window.signOutGoogle = window.signOutGoogle || function () {
+        window.showToast('Signed out.');
+      };
+      window.handleManualSync = window.handleManualSync || function () {
+        window.openAccountModal();
+      };
+
+      function renderAll() {
+        populateCategorySelects();
+        renderTracker();
+        renderTaskFilterPills();
+        window.renderTasks();
+        renderHabits();
+        window.renderNotes();
+      }
+
+      // Boot app immediately
+      applyTheme(state.theme);
+      renderMotivation();
+      window.switchTab('tracker');
+      persistLocalDual();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
+```
